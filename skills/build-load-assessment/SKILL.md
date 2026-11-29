@@ -36,6 +36,14 @@ When an EV load has a Static Bank Limit and import headroom:
 - Set the load management mode the brief asks for (e.g. Fair Share).
 - Enable **Smart override** where the site has import headroom, unless the brief says otherwise. Smart override lets EV charging exceed the static bank limit, but only within the site import limit. Without it, EV demand is capped at the static limit and can be under-represented.
 - Afterwards, check the EV Load Management panel (Presentation mode): Peak EV Demand vs Static Bank Limit, "Smart override on", and the hourly breakdown, and report them.
+- Set **"Annual charging use"** on EVERY EV load to match the use (Domestic, one car per charger · Workplace or office · Hotel or overnight destination · Car park or retail destination · Rapid or hub (≥50 kW), which needs a rating of at least 50 kW and a utilisation %). It sets annual energy only, not peak demand. State the choice as an assumption.
+
+### Solar PV and export
+- One PV system per scope; scope it where the array is connected. If groups sit outside any section, note that "Whole site" PV exports through the "Unsectioned connection".
+- Set **Performance Ratio on an other-losses basis** (inverter, wiring, soiling): about 0.88 unless the brief gives a value. Temperature, low-light and reflection are modelled separately; do not enter PR about 0.8 from old habits.
+- Choose the correct UK region (or enabled country) for Location.
+- If the brief has an **export cap**, add it in "Solar export assessment": switch the scope's limit on first, then triple-click the field, type, Tab, and read the value back. Repeat in every scenario.
+- After the first Run Analysis (twice), report Annual Generation, Specific Yield, and the export headline.
 
 ## 2. Create or open the project
 - Existing project: `/projects` → search → open.
@@ -51,8 +59,8 @@ When an EV load has a Static Bank Limit and import headroom:
 Use `form_input` for text/number fields where it works; otherwise triple-click the field and type. Tab out of a field to commit.
 
 ## 4. Run and report
-1. **Run Analysis**, wait, `get_page_text`.
-2. Report: Gross / Diversified / Coincident (kW and kVA), peak time from Insights, suggested substation and utilisation from Grid Capacity Negotiator.
+1. **Run Analysis** twice (a few seconds apart), wait, `get_page_text`.
+2. Report: Gross / Diversified / Coincident (kW and kVA), peak time from Insights, suggested substation and utilisation from Grid Capacity Negotiator, annual grid import and Electricity consumption EUI (state whether EV is included), and PV/export results where present.
 3. Chart: Pattern C (KPI bars) plus the 24-hour site profile if hourly data is available (see `chart-patterns.md`).
 4. List open assumptions as loose ends.
 

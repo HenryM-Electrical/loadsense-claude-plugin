@@ -61,7 +61,7 @@ Other load types show their own fields (rating, count, thermal kW, COP etc.): re
 Total Design Demand · Total Apparent Power · Diversified Max Demand · Diversified Apparent Power · Coincident Max Demand · Coincident Apparent Power · Current (Design) · Current (Coincident) · Spare Capacity % · Phase (Three Phase).
 
 ### Further blocks (scroll)
-- Power Density & Energy Use Intensity (W/m², kWh/m²/a, toggles for EV, spare, net of solar & battery).
+- **Power Density & Energy Use Intensity**: "Annual energy ({year})", method label **"End-use annual estimates"**, "Saved run: X kWh grid import." Expandable **"Energy assumptions, warnings and battery balance"**: battery charging/discharging kWh, "EV charging: X kWh", "Legacy estimate for reference: X kWh", method notes, then one line per apartment and EV load (e.g. "1-Bed Apartment: 15,144 kWh/year. Heating: 20°C indoors, -4°C outdoors; HDD base 15.5°C. Selected from 80 W/m² thermal heat loss…"). Fields: Auto Area, Override (m²), checkboxes "Include EV loads in density & EUI", "Include spare capacity in W/m2", "Net of solar & battery (W/m2 only)". Results: Total Power Density, Diversified Power Density, **Electricity consumption EUI** (kWh/m²/a, excludes EV unless the EV box is ticked), **Allocated grid-import intensity**.
 - Power Factor Correction (collapsible).
 - **Grid Capacity Negotiator**: per-section peak kVA, time-band table (e.g. 06:00–08:00 284 kVA), Derating %, Max Size, Required Capacity, Suggested Substation, Utilisation %.
 
@@ -71,13 +71,38 @@ Total Design Demand · Total Apparent Power · Diversified Max Demand · Diversi
 - **Load Breakdown by Type** bar chart (Rooms, Discrete, Heating, EV).
 - **Insights**: peak kW and time, solar, battery, EV, HVAC, Portfolio Benchmark.
 
-## Solar tab
-Heading "Solar PV Systems": one PV system per scope; **Add another** adds an array.
-System card: name "Solar PV 1" (pencil to rename), "· Group: Block 1", enable switch, delete (red).
-Fields: **Scope** (combobox: "Whole site", "Section: {name}", "Group: {name}"), **System Size (kWp)**, **Location** (region, e.g. South East England), **Orientation** (e.g. South (S)), **Tilt Angle (°)**, **Shading Factor (0-1)**, **Performance Ratio (PR)**, **Latitude (°) - Optional Override**.
-Annual Summary (text): Annual Generation MWh, Specific Yield kWh/kWp, Peak Month, CO2 Saved tonnes.
-Monthly Generation bar chart: values only as hover tooltips ("Jun 43,287 kWh"). Hover each bar to read.
-Typical Day Profile chart: month combobox (January ...), caption "Typical day: X kWh total generation"; hourly values via hover.
+## Solar tab (Solar PV engine v3)
+Heading "Solar PV Systems": "One PV system per scope. Each system models a separate array." **Add another** adds an array.
+System card: name "Solar PV 1" (pencil to rename), scope chip (e.g. "· Section: Main TX"), enable switch, delete (red).
+Fields: **Scope** (combobox: "Whole site", "Section: {name}", "Group: {name}"; "What is scope?" help), **System Size (kWp)**, **Location** (combobox; "Solar weather data sources" info button beside the label), **Orientation**, **Tilt Angle (°)**, **Shading Factor (0-1)**, **Performance Ratio (PR)**, **Latitude (°) - Optional Override**.
+
+**Performance Ratio = OTHER losses only.** Help text under the field: "Other system losses (inverter, wiring, soiling). Generic crystalline-silicon temperature and low-light effects, plus angular reflection, are modelled separately using representative hourly radiation and NOCT 45°C, even at PR 1. Exclude these modelled losses from the PR you enter." Typical PR on this basis is about 0.88. Projects set up before v3 often carry PR about 0.8, which double-counts temperature losses and under-predicts PV by roughly 5 to 10%.
+
+**Location**: heading "United Kingdom", then "UK average" and 26 UK regions (Thames, South East England, Southern England, South West England, Severn England, Severn Wales, Midlands, West Pennines England, West Pennines Wales, North West England, South West Scotland, Borders England, Borders Scotland, North East England, East Pennines, East Anglia, Wales, West Scotland, East Scotland, North East Scotland, Highland, Western Isles, Orkney, Shetland, Northern Ireland). International countries appear only if enabled in Account settings. UK irradiance is SAP 10.2 Table U3; international uses NASA POWER climatology. Each UK region has a named representative weather point, shown in the export note (e.g. "Thames: London representative point, 51.500°N, 0.120°W, 2024"). Southern-hemisphere and north-facing arrays are supported (international accounts). UK results run about 5% below PVGIS; this is accepted.
+
+Annual Summary (text): ANNUAL GENERATION (MWh), SPECIFIC YIELD (kWh/kWp), PEAK MONTH, CO2 SAVED (tonnes). Insight line on the workspace: "{X} kWp PV system - {Y} MWh/year".
+Monthly Generation bar chart: values only as hover tooltips. Typical Day Profile: month combobox, caption "Typical day: X kWh total generation".
+Insight warning "Solar is generating without offsetting the assessed demand in this view. Check its connection and scope." = the PV scope has little or no enabled demand (e.g. PV on a section while the active loads sit in groups outside sections). Treat it as a finding.
+"Whole site" PV in a project with groups outside any section is assigned to the **Unsectioned connection** for export.
+
+### Solar export assessment (Solar tab, below Typical Day Profile)
+Intro: "Set a maximum grid export for each connection or load group. Limits apply after solar and battery dispatch."
+Status chip: **"Saved limits match"** or **"Saved limits differ"** (unsaved/un-run edits).
+"EXPORT LIMITS" region: one row per **Unsectioned connection** ("Independent connection"), each **section** ("Substation section") and each **load group** ("Load group"). Each row:
+- switch labelled `Enable export limit for {scope}` when off, `Disable export limit for {scope}` when on
+- text field `{scope} maximum grid export in kW`, **disabled while the switch is off**
+Note: "Disabled means no cap; 0 kW means zero export." followed by the weather point, coordinates and year used for annual timing.
+
+**Setting a limit (verified):** click the switch on FIRST, then triple-click the field, type the value, press Tab, and read the value back (`find` the field, or read its value). `form_input` reports success but the field stays at 0. After editing, the chip shows "Saved limits differ" and a banner reads "Export settings have changed since this report was calculated. Run Analysis to refresh these figures".
+
+"ANALYSIS RESULTS":
+- Header "Design day · Assessed design day — {month}; hourly average kW, not annual energy timing."
+- Headline: "Export limit would be exceeded on N modelled days (H hours); X MWh curtailed (Y% of PV generation)."
+- Table columns: Scope · Export (kWh) · Curtailed (kWh) · Curtailed (%) · Peak surplus (kW) · Hours over · Days over. Rows: Site totals; SECTIONS (each section, Unsectioned connection); GROUPS (each group, plus "Ungrouped / shared PV").
+- **Peak surplus is the TOTAL surplus before the cap**, not the amount above it. Say which you mean.
+- "REPRESENTATIVE DAY · HOURLY PROFILE" table (text): Hour · Surplus kW · Export kW · Curtailed kW · Status ("Within limit" or exceeded). This is the design day only; curtailment on it can be 0 while annual curtailment is large.
+Order each hour: PV meets its own scope's demand → that scope's battery charges (Solar Only) → export → curtailment above the limit. Group limits apply first, then net section limits; section curtailment is shared pro rata to contributing PV surplus. Internal transfers are not grid export; separate sections are not netted.
+Annual PV timing (export, curtailment, import energy only) uses NASA POWER 2024 daily clearness for the location, normalised to monthly totals, each hour bounded by the higher of clear-sky and bright-diffuse output. Design-day peaks are unaffected.
 
 ## Battery tab
 Heading "Battery Storage Systems": one battery per scope, dispatching against its own demand profile; **Add another**.
@@ -86,6 +111,7 @@ Fields: **Scope**, **Capacity (kWh)**, **Max Power (kW)**, **Charge Mode** (opti
 Time Set Points: 24 hour buttons, fully labelled, e.g. `Hour 10:00: discharge`. Clicking cycles Charge → Discharge → Idle. **Clear all** resets. Read the whole schedule with `find`/`read_page`; to set an hour, click until the label shows the target state.
 **Dispatch strategy**: "Even spread" or "Max power per window (advanced)". Advanced shows numeric kW boxes per charge and discharge window (e.g. 00:00–10:00). Empty/0 falls back to Max Power.
 **Initial State of Charge (%)**.
+Battery dispatch is lossless and state of charge carries across the year. Solar Only batteries charge from any surplus as soon as it appears, so they often fill before midday. LoadSense has NO export-aware or forecast-led dispatch and NO hot-water diverter: never present results as if it had.
 Battery Summary (text): Capacity, Max Power, Daily Cycles, Peak Shaving kW (%). Charts: State of Charge Profile, Charge / Discharge Profile.
 
 ## Presentation mode (header toggle)
@@ -143,3 +169,27 @@ Title "Help Centre". Search box, sort ("Recommended"), category chips: All, Gett
 
 ## Practical notes
 - After creating or editing a profile, **reload the project page** before assigning it; otherwise the new profile is missing from the Occupancy Profile dropdown.
+
+## Annual energy method (End-use annual estimates)
+- **Apartment loads**: fixed equivalent full-load hours on existing inputs: lighting 1,000 h, small power 1,800 h, diversified cooking 150 h, hot water 400 h, × quantity.
+- Apartment heating = thermal kW × 24 × HDD ÷ (20°C − local 99.6% winter design temperature) ÷ COP × quantity.
+- HDD base is automatic from thermal heat loss per m² (heating kW ÷ apartment area): 10°C at or below 10 W/m², 15.5°C at or above 30 W/m² (or if unknown), straight-line between.
+- Apartment heating **Location** is a list of 10 UK weather stations (Aberdeen Dyce, Aughton, Belfast, Birmingham, Finningley, Hemsby, Jersey, Leuchars, London Gatwick, Oban).
+- Occupancy profiles distribute annual energy in time; they do not change annual totals. Quantity multiplies energy.
+- Standalone heating and cooling, discrete and room loads keep the previous method (standalone heating/cooling: eight equivalent full-load hours a day).
+- Energy is an estimate, not a calibrated consumption forecast.
+
+## EV load form
+Fields: Description · Flat Diversity Factor · EV INFRASTRUCTURE: Number of Chargers, Charger Rating (kW), Min Charging Rate (kW), Allocation Strategy (e.g. Fair-share) · LOAD MANAGEMENT: Static Bank Limit (A), checkbox **"Enable Smart Override"** · EV IMPORT HEADROOM: Apply Limit To (e.g. Substation Section), Substation Import Limit (A), Reserve Margin (value + unit) · summary (connected load, static bank limit in A and kW, import limit) · **"Annual charging use"** combobox · Power Factor · Occupancy Profile · Group.
+**Annual charging use** options and per-charger allowances: "Domestic, one car per charger" 2,200 · "Workplace or office" 3,600 (no weekends) · "Hotel or overnight destination" 5,000 · "Car park or retail destination" 10,000 kWh/yr · "Rapid or hub (≥50 kW)" = rated kW × annual utilisation % × 8,760 (needs a charger rating of at least 50 kW). Shows "Estimated annual energy" and "Per-charger allowance". Annual energy only: it does NOT change peak demand, charger sizing or load management. With no occupancy profile, EV annual energy uses representative workplace timing.
+
+## Apartment load form
+Apartment Size (m²) · Lighting (W/m²) · Small Power (W/m²) · Cooking (kW, shows diversified value) · Hot Water (kW) with **DS439 Diversity** option and hot water profile (e.g. "HWA DG1 2018 Profile") · Heating: Mech. Load (kW), COP, Elec. Load (kW), **Location** (UK station) · Apply Coincidence Factor · Quantity · Power Factor · Occupancy Profile · Group.
+
+## General behaviour (engine and UI)
+- Click **Run Analysis twice**, a few seconds apart, before reading results; then read.
+- After a LoadSense deploy, **reload** any open LoadSense tab; old tabs can show stale annual results.
+- If results don't change after an edit, reload and re-run before concluding anything. Always read inputs back to confirm they saved.
+- Solar, export-limit and battery settings are **per scenario**: set them in every scenario you compare.
+- Disabled loads show an "OFF" badge with struck-through values.
+- Scenario row labels include `Set scenario as favourite: {name}` and `Favourite scenario: {name}`.

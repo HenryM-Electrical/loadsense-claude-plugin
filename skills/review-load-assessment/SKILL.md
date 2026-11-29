@@ -57,11 +57,19 @@ Work through `references/review-checklist.md`. Typical checks:
 - Scope (whole site, section or group) matches where the array is physically connected.
 - Size, orientation, tilt, shading and performance ratio plausible; location region right for the site.
 - Annual yield (kWh/kWp) sensible for the region; peak generation hour vs the demand peak hour (PV rarely helps an evening peak).
+- **PR basis (v3 engine):** PR now covers other losses only (inverter, wiring, soiling); about 0.88 is typical. Flag PR below about 0.85 as Medium: likely a pre-v3 value that double-counts temperature losses and under-predicts PV by about 5 to 10%. **Ask before changing it.**
+- Insight "Solar is generating without offsetting the assessed demand" = PV scope has little or no enabled demand. Report as a finding with the scope mismatch.
+
+**Export limits**
+- If the brief or project mentions an export cap, check a limit is enabled at the right scope (section, group or Unsectioned connection), with the right value, in every scenario compared. Missing = High.
+- Report the export headline (days and hours over, MWh and % curtailed). Say that Peak surplus is total surplus before the cap.
+- Check the "Saved limits match" chip; "Saved limits differ" means results are stale: re-run before reporting.
 
 **EV charging**
 - Load management mode, Static Bank Limit, import headroom and the **Smart override** state (EV Load Management panel in Presentation mode, and the EV load's settings).
 - Compare Peak EV Demand with the Static Bank Limit. If EV demand is held at the static limit while the site has import headroom, flag that EV may be under-represented and suggest enabling Smart override (EV can exceed the static limit, but only within the import limit) and/or reviewing the import limit against the site peak.
 - Note where the EV profile sits at its peak but load management dispatches near 0 kW at that hour: say what that relies on.
+- **Annual charging use** set on every EV load and matching the use (domestic, workplace, hotel, retail, rapid). Default or mismatched = Medium (annual energy only; peak unaffected).
 
 **Battery storage**
 - Scope matches where the battery is connected; a battery on one section cannot relieve another.
@@ -69,6 +77,12 @@ Work through `references/review-checklist.md`. Typical checks:
 - Time Set Points: discharge windows cover the scoped section's peak hour; charge windows do not create a new peak (grid charging adds load).
 - Capacity vs power vs window length: can it sustain the discharge for the whole window? Daily cycles and peak shaving from Battery Summary.
 - Coincident demand quoted after battery: confirm the figure used for sizing and flag if Presentation and Analysis disagree.
+
+**Annual energy plausibility**
+- Read "Annual energy" (End-use annual estimates), "Saved run" grid import, Electricity consumption EUI and the per-load lines in "Energy assumptions, warnings and battery balance".
+- State whether EUI includes EV (checkbox "Include EV loads in density & EUI").
+- Sense-check against the building type: e.g. Passivhaus dwellings typically land around 40 to 45 kWh/m²/a excluding EV. Treat benchmarks as typical, to be confirmed.
+- For apartments, check the heating Location station, COP and the HDD base reported (10°C to 15.5°C from thermal W/m²); a high thermal W/m² on a Passivhaus scheme is a Confirm.
 
 ## 3. Missing loads hunt
 Using the building type, compare the inventory against the typical load list in `references/review-checklist.md`. Also check:

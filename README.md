@@ -35,6 +35,7 @@ In claude.ai, download `loadsense.plugin` from the latest [release](https://gith
 | change-impact | Snapshots results before and after every edit and charts the delta |
 | tx-scenarios | Transformer rebalancing loop, battery and solar levers, scenario hygiene and comparison |
 | review-load-assessment | Read-only review of every section, group, load, profile, solar and battery in the current scenario; finds possibly missing loads and suggests load types, better profiles or new ones, with findings ranked by severity |
+| export-cap-storage | Export cap study: no-storage baseline, Solar Only batteries and Time Set Points compared in duplicated scenarios on curtailed MWh, curtailed %, days over and grid import, stating what LoadSense cannot model |
 
 ## Safety
 Claude asks before deleting anything, leaves the Baseline scenario alone unless named, never saves when only reading a profile, and reminds you that results are indicative and must be checked by a competent engineer.

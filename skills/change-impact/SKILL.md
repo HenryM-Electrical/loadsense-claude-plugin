@@ -15,6 +15,8 @@ From `get_page_text` on the workspace, record:
 - Peak time (Insights)
 - Grid Capacity Negotiator: per-section peak kVA, suggested substation, utilisation
 - If present, Battery Debug hourly Demand and Adjusted columns
+- Annual energy: "Saved run: X kWh grid import", Electricity consumption EUI (and whether EV is included), "EV charging: X kWh"
+- Solar and export (if PV exists): Annual Generation, Specific Yield, export headline (days over, hours over, MWh and % curtailed), and the Site totals / affected scope row (Export, Curtailed kWh, Curtailed %, Peak surplus, Hours over, Days over)
 - If the change targets one section, set the 24-Hour Demand Profile selector to that section and note it
 
 Keep the snapshot in the conversation as a small table so it survives multiple edits.
@@ -22,7 +24,8 @@ Keep the snapshot in the conversation as a small table so it survives multiple e
 ## 2. Make the change
 Apply exactly what was agreed. One logical change at a time so impacts are attributable.
 
-## 3. Run Analysis, then snapshot (after)
+## 3. Run Analysis (twice), then snapshot (after)
+If nothing moved, reload the tab and re-run before concluding; read the edited input back.
 Same fields as step 1.
 
 ## 4. Report

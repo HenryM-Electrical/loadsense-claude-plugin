@@ -24,3 +24,6 @@ Categories = sections (Existing TX, New TX). Series = peak kVA, plus capacity as
 
 ## Pattern E: time-band kVA (bar)
 From Grid Capacity Negotiator bands, one bar per band, per section.
+
+## Pattern F: storage / export option comparison (bar)
+Categories = options (e.g. No storage, Solar Only batteries, Time Set Points). Series = curtailed MWh (and optionally grid import MWh). Label curtailed % and days over the limit on or beside each bar. Title states the best option and its saving.

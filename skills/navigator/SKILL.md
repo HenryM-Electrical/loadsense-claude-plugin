@@ -1,6 +1,6 @@
 ---
 name: navigator
-description: "Core guide for operating LoadSense (loadsense.app) in Claude in Chrome. Use whenever the active browser tab is on any loadsense.app page (dashboard, projects, profiles, portfolio, help, sandbox or any other path), even if the request does not name LoadSense, e.g. \"check this page\", \"what's driving the peak here?\". Also use whenever the user mentions LoadSense, a LoadSense project, load assessment, maximum demand, ADMD, occupancy profile, coincident or diversified demand, coincidence factor, Run Analysis, scenario, revision, TX, transformer, substation sizing, solar PV, battery storage or EV load management in a LoadSense context. Load this before the workflow skills (build-load-assessment, review-load-assessment, interrogate-profiles, change-impact, tx-scenarios)."
+description: "Core guide for operating LoadSense (loadsense.app) in Claude in Chrome. Use whenever the active browser tab is on any loadsense.app page (dashboard, projects, profiles, portfolio, help, sandbox or any other path), even if the request does not name LoadSense, e.g. \"check this page\", \"what's driving the peak here?\". Also use whenever the user mentions LoadSense, a LoadSense project, load assessment, maximum demand, ADMD, occupancy profile, coincident or diversified demand, coincidence factor, Run Analysis, scenario, revision, TX, transformer, substation sizing, solar PV, export limit, curtailment, battery storage, annual energy, EUI or EV load management in a LoadSense context. Load this before the workflow skills (build-load-assessment, review-load-assessment, interrogate-profiles, change-impact, tx-scenarios, export-cap-storage)."
 ---
 
 # LoadSense Navigator
@@ -23,6 +23,9 @@ LoadSense is electrical loading and energy analysis software implementing the En
 12. **Read the profile before naming a load.** Never describe how a load behaves (flat, peaky, off-peak) or call it a cause of anything until you have read its profile name and its factor at the relevant peak hour.
 13. **State the basis.** Before comparing any figure with a supply or transformer limit, read the Spare Capacity setting and say whether the figure includes it. Compare against the supply company's limits WITHOUT spare.
 14. **Measured, not assumed.** Any saving over about 10 kVA that you recommend must have been calculated (rule 11) and tested in a duplicated scenario (see `change-impact`, "Verify a saving"). Say which.
+15. **Run, reload, read back.** Click Run Analysis twice before reading results. After a LoadSense deploy, or if results don't move after an edit, reload the tab and re-run before concluding. Read every input back after setting it.
+16. **Per-scenario settings.** Solar, export limits and batteries belong to each scenario: set and check them in every scenario you compare.
+17. **Stay inside what LoadSense models.** It has no export-aware or forecast-led battery dispatch, no hot-water diverter, and lossless batteries. Never present those results as coming from LoadSense.
 
 ## Reading results correctly
 
@@ -91,6 +94,10 @@ Project IDs are not guessable: open `/projects`, type in "Search projects...", t
 | Hourly demand for one section | 24-Hour Demand Profile → set the selector to that section → hover each hour and read the tooltip (standard method until the app shows section hourly figures as text) |
 | What EV actually draws each hour | Presentation → EV Load Management → "Hourly Breakdown" table (not the EV group card) |
 | Spare capacity basis | Site Totals → "Spare Capacity" % field |
+| PV annual output and PR basis | Solar tab → Annual Summary; PR field and its help text (PR = other losses only, ~0.88 typical) |
+| Export, curtailment, days over the limit | Solar tab → "Solar export assessment" → "ANALYSIS RESULTS" headline and table |
+| Annual energy and EUI | Loading tab → "Power Density & Energy Use Intensity" → "Annual energy" (End-use annual estimates), "Saved run: X kWh grid import", expand "Energy assumptions, warnings and battery balance" |
+| EV annual energy | EV load → "Annual charging use"; site total "EV charging: X kWh" in the assumptions list |
 | Profile weekly/monthly factors | `/profile` → card kebab → Edit Profile → Next through Daily (Enter hourly values), Weekly and Monthly, read the inputs → **Cancel** |
 | Browse profiles by ID | `/profile` (wait ~3 s) → cards are links `/profile/{id}`, newest first |
 
