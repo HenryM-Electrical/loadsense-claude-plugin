@@ -41,7 +41,8 @@ When an EV load has a Static Bank Limit and import headroom:
 ### Solar PV and export
 - One PV system per scope; scope it where the array is connected. If groups sit outside any section, note that "Whole site" PV exports through the "Unsectioned connection".
 - Set **Performance Ratio on an other-losses basis** (inverter, wiring, soiling): about 0.88 unless the brief gives a value. Temperature, low-light and reflection are modelled separately; do not enter PR about 0.8 from old habits.
-- Choose the correct UK region (or enabled country) for Location.
+- Choose the correct UK region for Location. International sites need the city ticked in Account → Climate Locations first (account-wide; ask before changing).
+- Batteries: a new battery defaults to Whole site, 100 kWh, 50 kW, "Grid + Thresholds (peak shaving)". Always set scope, size and charge mode from the brief.
 - If the brief has an **export cap**, add it in "Solar export assessment": switch the scope's limit on first, then triple-click the field, type, Tab, and read the value back. Repeat in every scenario.
 - After the first Run Analysis (twice), report Annual Generation, Specific Yield, and the export headline.
 

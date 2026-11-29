@@ -78,7 +78,7 @@ Fields: **Scope** (combobox: "Whole site", "Section: {name}", "Group: {name}"; "
 
 **Performance Ratio = OTHER losses only.** Help text under the field: "Other system losses (inverter, wiring, soiling). Generic crystalline-silicon temperature and low-light effects, plus angular reflection, are modelled separately using representative hourly radiation and NOCT 45°C, even at PR 1. Exclude these modelled losses from the PR you enter." Typical PR on this basis is about 0.88. Projects set up before v3 often carry PR about 0.8, which double-counts temperature losses and under-predicts PV by roughly 5 to 10%.
 
-**Location**: heading "United Kingdom", then "UK average" and 26 UK regions (Thames, South East England, Southern England, South West England, Severn England, Severn Wales, Midlands, West Pennines England, West Pennines Wales, North West England, South West Scotland, Borders England, Borders Scotland, North East England, East Pennines, East Anglia, Wales, West Scotland, East Scotland, North East Scotland, Highland, Western Isles, Orkney, Shetland, Northern Ireland). International countries appear only if enabled in Account settings. UK irradiance is SAP 10.2 Table U3; international uses NASA POWER climatology. Each UK region has a named representative weather point, shown in the export note (e.g. "Thames: London representative point, 51.500°N, 0.120°W, 2024"). Southern-hemisphere and north-facing arrays are supported (international accounts). UK results run about 5% below PVGIS; this is accepted.
+**Location**: heading "United Kingdom", then "UK average" and 26 UK regions (Thames, South East England, Southern England, South West England, Severn England, Severn Wales, Midlands, West Pennines England, West Pennines Wales, North West England, South West Scotland, Borders England, Borders Scotland, North East England, East Pennines, East Anglia, Wales, West Scotland, East Scotland, North East Scotland, Highland, Western Isles, Orkney, Shetland, Northern Ireland). International locations appear only once ticked in **Account → Climate Locations** (individual cities grouped by continent: 476 cities across 199 countries; also controls heating/cooling degree-day locations; "Show UK locations in Workspace dropdowns" toggle). It is an account-wide setting: ask before changing it. UK irradiance is SAP 10.2 Table U3; international uses NASA POWER climatology. Each UK region has a named representative weather point, shown in the export note (e.g. "Thames: London representative point, 51.500°N, 0.120°W, 2024"). Orientation options: North (N), North-East (NE), East (E), South-East (SE), South (S), South-West (SW), West (W), North-West (NW). Southern-hemisphere arrays are supported for ticked international cities. UK results run about 5 to 6% below PVGIS 5.3 (SARAH3) for the same tilt, orientation and system loss; this is accepted. Compare like for like: LoadSense PR 0.8 ≈ PVGIS 20% loss, PR 0.88 ≈ PVGIS 12% loss.
 
 Annual Summary (text): ANNUAL GENERATION (MWh), SPECIFIC YIELD (kWh/kWp), PEAK MONTH, CO2 SAVED (tonnes). Insight line on the workspace: "{X} kWp PV system - {Y} MWh/year".
 Monthly Generation bar chart: values only as hover tooltips. Typical Day Profile: month combobox, caption "Typical day: X kWh total generation".
@@ -93,7 +93,7 @@ Status chip: **"Saved limits match"** or **"Saved limits differ"** (unsaved/un-r
 - text field `{scope} maximum grid export in kW`, **disabled while the switch is off**
 Note: "Disabled means no cap; 0 kW means zero export." followed by the weather point, coordinates and year used for annual timing.
 
-**Setting a limit (verified):** click the switch on FIRST, then triple-click the field, type the value, press Tab, and read the value back (`find` the field, or read its value). `form_input` reports success but the field stays at 0. After editing, the chip shows "Saved limits differ" and a banner reads "Export settings have changed since this report was calculated. Run Analysis to refresh these figures".
+**Setting a limit (verified):** click the switch on FIRST, wait 1 to 2 seconds for the field to enable, then triple-click the field, type the value, press Tab, and read the value back (`find` the field, or read its value). `form_input` reports success but the field stays at 0; typing immediately after the switch click can also leave 0. If it reads 0, triple-click, type and Tab again. After editing, the chip shows "Saved limits differ" and a banner reads "Export settings have changed since this report was calculated. Run Analysis to refresh these figures".
 
 "ANALYSIS RESULTS":
 - Header "Design day · Assessed design day — {month}; hourly average kW, not annual energy timing."
@@ -105,14 +105,16 @@ Order each hour: PV meets its own scope's demand → that scope's battery charge
 Annual PV timing (export, curtailment, import energy only) uses NASA POWER 2024 daily clearness for the location, normalised to monthly totals, each hour bounded by the higher of clear-sky and bright-diffuse output. Design-day peaks are unaffected.
 
 ## Battery tab
-Heading "Battery Storage Systems": one battery per scope, dispatching against its own demand profile; **Add another**.
-Battery card: name, scope chip, enable switch, delete.
-Fields: **Scope**, **Capacity (kWh)**, **Max Power (kW)**, **Charge Mode** (options: "Solar Only (charge from excess PV)", "Time Set Points (charge/discharge windows)").
-Time Set Points: 24 hour buttons, fully labelled, e.g. `Hour 10:00: discharge`. Clicking cycles Charge → Discharge → Idle. **Clear all** resets. Read the whole schedule with `find`/`read_page`; to set an hour, click until the label shows the target state.
-**Dispatch strategy**: "Even spread" or "Max power per window (advanced)". Advanced shows numeric kW boxes per charge and discharge window (e.g. 00:00–10:00). Empty/0 falls back to Max Power.
-**Initial State of Charge (%)**.
-Battery dispatch is lossless and state of charge carries across the year. Solar Only batteries charge from any surplus as soon as it appears, so they often fill before midday. LoadSense has NO export-aware or forecast-led dispatch and NO hot-water diverter: never present results as if it had.
-Battery Summary (text): Capacity, Max Power, Daily Cycles, Peak Shaving kW (%). Charts: State of Charge Profile, Charge / Discharge Profile.
+Heading "Battery Storage Systems": "One battery per scope. Each battery dispatches against its own demand profile." Empty state: button **Add battery** (text says "Add another"). After the first battery: **Add another**; while a battery is scoped to Whole site the page says "To add another, change the existing system's scope from Site to a section or group first."
+A new battery defaults to Scope **Whole site**, Capacity 100 kWh, Max Power 50 kW, Charge Mode **Grid + Thresholds (peak shaving)**, Initial SOC 50%. Always set scope and mode deliberately.
+Battery card: name, scope chip, enable switch, delete. Fields: **Scope**, **Capacity (kWh)**, **Max Power (kW)**, **Charge Mode** (three options), then mode fields, **Initial State of Charge (%)**.
+Charge Mode options:
+- **Solar Only (charge from excess PV)**: field **Discharge Threshold (%)** ("Discharge when demand exceeds this % of peak", default 80). Warning "No enabled PV at this scope (…)" if the scope has no PV; it will never charge.
+- **Grid + Thresholds (peak shaving)**: **Grid Charge Lower (%)** (default 30), **Grid Charge Upper (%)** (default 50), **Discharge Threshold (%)** (default 80).
+- **Time Set Points (charge/discharge windows)**: 24 labelled hour buttons `Hour HH:00: idle|charge|discharge`, all **idle** when the mode is first chosen. One click on idle → charge, two → discharge, three → idle. **Clear all** resets. Read the schedule back from the labels. **Dispatch strategy**: "Even spread" (with "Apply even-spread to": Charge only / Charge + Discharge / Discharge only) or "Max power per window (advanced)" (numeric kW per window; empty/0 = Max Power).
+Battery Summary (text): CAPACITY, MAX POWER, DAILY CYCLES, PEAK SHAVING kW (%). Charts: State of Charge Profile, Charge / Discharge Profile.
+Battery dispatch is lossless and state of charge carries across the year. LoadSense has NO export-aware or forecast-led dispatch and NO hot-water diverter: never present results as if it had.
+Observed behaviour (test case: 150 kWp, 30 kW group export cap, 100 kWh / 50 kW battery): Solar Only recovered about 0.3 MWh of 31 MWh curtailment but cut grid import sharply (it fills from early surplus below the cap); Time Set Points charging 10:00 to 16:00 recovered about 2 MWh but raised grid import versus Solar Only, consistent with drawing grid power in charge windows when PV surplus is short. Always report curtailment AND grid import together.
 
 ## Presentation mode (header toggle)
 Client-facing view, no load editor. Switch back to **Analysis** when finished.
@@ -193,3 +195,9 @@ Apartment Size (m²) · Lighting (W/m²) · Small Power (W/m²) · Cooking (kW, 
 - Solar, export-limit and battery settings are **per scenario**: set them in every scenario you compare.
 - Disabled loads show an "OFF" badge with struck-through values.
 - Scenario row labels include `Set scenario as favourite: {name}` and `Favourite scenario: {name}`.
+
+## Compare scenarios (Scenarios menu → Compare scenarios)
+Dialog: "Compare saved gross and adjusted peaks for each scenario in the current revision." Gross and adjusted peaks exclude spare capacity; times refer to kVA peaks. Columns: Scenario (with solar engine label, e.g. "Solar: monthly diffuse / hourly conversion (v3)", and "Active" chip), Gross peak (kVA, month · hour), Adjusted peak, Annual kWh (saved grid import) with the annual method label ("End-use annual estimates" or "Previous end-use annual estimates") and "Legacy estimate", Notes (from the scenario's Rename dialog).
+Warning "Mixed annual energy methods — these annual figures are not like-for-like." means at least one scenario's saved run predates the current method: re-run that scenario (Run Analysis twice) before comparing annual figures.
+Rename scenario dialog (`Edit scenario: {name}`): **Name** and **Notes (optional)**. Duplicates are named "{name} (Copy)"; a "Scenario duplicated" toast appears and the copy becomes active.
+Card note: the Coincident KPI may read "Gross design basis · {month} · Higher battery-charging peak" when grid charging raises the design peak.

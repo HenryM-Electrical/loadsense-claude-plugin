@@ -64,6 +64,8 @@ Work through `references/review-checklist.md`. Typical checks:
 - If the brief or project mentions an export cap, check a limit is enabled at the right scope (section, group or Unsectioned connection), with the right value, in every scenario compared. Missing = High.
 - Report the export headline (days and hours over, MWh and % curtailed). Say that Peak surplus is total surplus before the cap.
 - Check the "Saved limits match" chip; "Saved limits differ" means results are stale: re-run before reporting.
+- Battery mode: a battery left on the default "Grid + Thresholds" or "Whole site" scope is a Confirm; a Solar Only battery showing "No enabled PV at this scope" is High.
+- When comparing scenarios, check Compare scenarios for "Mixed annual energy methods"; do not compare annual figures until all are on the current method.
 
 **EV charging**
 - Load management mode, Static Bank Limit, import headroom and the **Smart override** state (EV Load Management panel in Presentation mode, and the EV load's settings).
